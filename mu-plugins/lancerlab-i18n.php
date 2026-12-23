@@ -72,6 +72,19 @@ function ll_detect_lang() {
     return $lang;
 }
 
+
+add_action('template_redirect', function () {
+    $path = trim((string) strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), '/');
+    if (in_array($path, ['architect', 'twin', 'play'], true)) {
+        $target = home_url('/projects/');
+        if (!empty($_GET['lang']) && in_array($_GET['lang'], ['uk', 'ru', 'en'], true)) {
+            $target = add_query_arg('lang', $_GET['lang'], $target);
+        }
+        wp_redirect($target, 301);
+        exit;
+    }
+});
+
 add_action('init', function () {
     ll_detect_lang();
 });
@@ -104,6 +117,8 @@ add_filter('document_title_parts', function ($parts) {
             12 => ['uk' => 'Лабораторія', 'en' => 'Lab'],
             75 => ['uk' => 'AI-Архітектор', 'en' => 'AI Architect'],
             79 => ['uk' => 'Workflows та пайплайни', 'en' => 'Workflows & Pipelines'],
+            3 => ['uk' => 'Політика конфіденційності', 'en' => 'Privacy Policy'],
+            101 => ['uk' => 'Умови користування', 'en' => 'Terms of Use'],
         ];
         if (isset($map[$id][$lang])) $parts['title'] = $map[$id][$lang];
     } elseif (is_single()) {
@@ -127,6 +142,8 @@ add_filter('the_title', function ($title, $post_id = 0) {
         55 => ['uk' => 'AI Двійник', 'en' => 'AI Digital Twin'],
         75 => ['uk' => 'AI-Архітектор', 'en' => 'AI Architect'],
         79 => ['uk' => 'Workflows та пайплайни', 'en' => 'Workflows & Pipelines'],
+            3 => ['uk' => 'Політика конфіденційності', 'en' => 'Privacy Policy'],
+            101 => ['uk' => 'Умови користування', 'en' => 'Terms of Use'],
     ];
     if (isset($page_map[$post_id][$lang])) {
         return $page_map[$post_id][$lang];
@@ -210,21 +227,53 @@ add_filter('the_content', function ($content) {
         }
         $sidebar .= '</aside>';
 
+        $cta_box = '';
+        $arch_u = $lang !== 'uk' ? add_query_arg('lang', $lang, '/workflows/') : '/workflows/';
+        $res_u = $lang !== 'uk' ? add_query_arg('lang', $lang, '/resume/') : '/resume/';
+        if ($lang === 'uk') {
+            $cta_box = '<div class="ll-card ll-art-cta">'
+                . '<div><div class="ll-art-cta-k">// СПІВПРАЦЯ ТА ОФЕРИ</div><strong>Потрібна така ж система або інженер у команду?</strong><p>Проєктуємо локальні AI/LLM-пайплайни, IoT/Modbus-телеметрію та автономні сервери (Remote / B2B від $2,000/міс).</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-p" href="' . esc_url($arch_u) . '">Пайплайни та кейси →</a><a class="ll-btn ll-btn-s" href="' . esc_url($res_u) . '">Резюме та стек</a></div></div>'
+                . '<div><div class="ll-art-cta-k">// ВІДКРИТИЙ КОД І КОМʼЮНІТІ</div><strong>Вихідники та нові розбори без спаму</strong><p>Нові інженерні кейси на email (раз на 2–4 тижні без спаму) або RSS та код на GitHub.</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-s" href="https://github.com/Lancer0076-prog" target="_blank" rel="noopener">GitHub ↗</a><a class="ll-btn ll-btn-s" href="https://www.linkedin.com/in/illya-dubovyk/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="ll-btn ll-btn-s" href="/feed/" target="_blank" rel="noopener">RSS</a></div>' . (function_exists('ll_render_inline_subscribe_html') ? ll_render_inline_subscribe_html($lang) : '') . '</div>'
+                . '</div>';
+        } elseif ($lang === 'en') {
+            $cta_box = '<div class="ll-card ll-art-cta">'
+                . '<div><div class="ll-art-cta-k">// HIRING &amp; B2B AUTOMATION</div><strong>Need a similar production system or systems engineer?</strong><p>Building hybrid Cloud ↔ Local AI pipelines, Modbus/IoT telemetry, and blackout-resilient infra (Remote / B2B from $2,000/mo).</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-p" href="' . esc_url($arch_u) . '">Workflows &amp; Cases →</a><a class="ll-btn ll-btn-s" href="' . esc_url($res_u) . '">Resume &amp; Stack</a></div></div>'
+                . '<div><div class="ll-art-cta-k">// SOURCE CODE &amp; UPDATES</div><strong>Follow new breakdowns with zero noise</strong><p>Get occasional release notes by email (zero spam), grab RSS, or browse the source on GitHub.</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-s" href="https://github.com/Lancer0076-prog" target="_blank" rel="noopener">GitHub ↗</a><a class="ll-btn ll-btn-s" href="https://www.linkedin.com/in/illya-dubovyk/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="ll-btn ll-btn-s" href="/feed/" target="_blank" rel="noopener">RSS</a></div>' . (function_exists('ll_render_inline_subscribe_html') ? ll_render_inline_subscribe_html($lang) : '') . '</div>'
+                . '</div>';
+        } else {
+            $cta_box = '<div class="ll-card ll-art-cta">'
+                . '<div><div class="ll-art-cta-k">// ОФФЕРЫ И B2B-АВТОМАТИЗАЦИЯ</div><strong>Нужна похожая система или инженер в команду?</strong><p>Строю гибридные AI/LLM-пайплайны, Modbus/IoT-телеметрию и автономные серверы (Remote / B2B от $2,000/мес).</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-p" href="' . esc_url($arch_u) . '">Пайплайны и кейсы →</a><a class="ll-btn ll-btn-s" href="' . esc_url($res_u) . '">Резюме и стек</a></div></div>'
+                . '<div><div class="ll-art-cta-k">// ИСХОДНИКИ И КОМЬЮНИТИ</div><strong>Новые разборы и код без информационного шума</strong><p>Редкий дайджест новых разборов на почту (без спама), RSS-лента или исходники на GitHub.</p><div class="ll-art-cta-btns"><a class="ll-btn ll-btn-s" href="https://github.com/Lancer0076-prog" target="_blank" rel="noopener">GitHub ↗</a><a class="ll-btn ll-btn-s" href="https://www.linkedin.com/in/illya-dubovyk/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="ll-btn ll-btn-s" href="/feed/" target="_blank" rel="noopener">RSS</a></div>' . (function_exists('ll_render_inline_subscribe_html') ? ll_render_inline_subscribe_html($lang) : '') . '</div>'
+                . '</div>';
+        }
         return '<div class="ll-art-shell"><div class="ll-art-body"><div class="ll-read-time">' . esc_html($label) . '</div>'
-            . $content . $nav_html . '</div>' . $sidebar . '</div>';
+            . $content . $cta_box . $nav_html . '</div>' . $sidebar . '</div>';
     }
 
     return $content;
 }, 5);
+
+function ll_translate_cat_name($slug, $fallback, $lang) {
+    if ($lang === 'ru') return $fallback;
+    $map = [
+        'hardware-bios' => ['uk' => 'Залізо та BIOS', 'en' => 'Hardware & BIOS'],
+        'ai-automation' => ['uk' => 'AI та автоматизація', 'en' => 'AI & Automation'],
+        'gamedev'       => ['uk' => 'Gamedev', 'en' => 'Gamedev'],
+        'infra'         => ['uk' => 'Сервери та мережі', 'en' => 'Infra & Networks'],
+        '%d0%b1%d0%b5%d0%b7-%d1%80%d1%83%d0%b1%d1%80%d0%b8%d0%ba%d0%b8' => ['uk' => 'Без рубрики', 'en' => 'Uncategorized'],
+    ];
+    $key = strtolower((string) $slug);
+    return $map[$key][$lang] ?? $fallback;
+}
 
 // Add language switcher + dark mode toggle to navigation block
 add_filter('render_block', function ($block_content, $block) {
     if (($block['blockName'] ?? '') === 'core/navigation') {
         $lang = ll_detect_lang();
         $labels = [
-            'uk' => ['Главная' => 'Головна', 'Лаборатория' => 'Лабораторія', 'Проекты' => 'Проєкти', 'Игра' => 'Гра', 'Двойник' => 'Двійник', 'Архитектор' => 'Архітектор', 'Резюме' => 'Резюме'],
-            'ru' => ['Главная' => 'Главная', 'Лаборатория' => 'Лаборатория', 'Проекты' => 'Проекты', 'Игра' => 'Игра', 'Двойник' => 'Двойник', 'Архитектор' => 'Архитектор', 'Резюме' => 'Резюме'],
-            'en' => ['Главная' => 'Home', 'Лаборатория' => 'Lab', 'Проекты' => 'Projects', 'Игра' => 'Play', 'Двойник' => 'AI Twin', 'Архитектор' => 'Architect', 'Резюме' => 'Resume'],
+            'uk' => ['Главная' => 'Головна', 'Лаборатория' => 'Лабораторія', 'Проекты' => 'Проєкти', 'Пайплайны' => 'Пайплайни', 'Резюме' => 'Резюме'],
+            'ru' => ['Главная' => 'Главная', 'Лаборатория' => 'Лаборатория', 'Проекты' => 'Проекты', 'Пайплайны' => 'Пайплайны', 'Резюме' => 'Резюме'],
+            'en' => ['Главная' => 'Home', 'Лаборатория' => 'Lab', 'Проекты' => 'Projects', 'Пайплайны' => 'Workflows', 'Резюме' => 'Resume'],
         ];
         if ($lang !== 'ru') {
             foreach ($labels[$lang] as $ru => $tr) {
@@ -313,7 +362,10 @@ add_filter('render_block', function ($block_content, $block) {
                 if ($c_en) $content = $c_en;
             }
             // Strip inline SVG/figure/pre blocks before building clean summary
-            $clean = preg_replace('#<figure\b[^>]*>.*?</figure>#is', ' ', $content);
+            $clean = preg_replace('#<style\b[^>]*>.*?</style>#is', ' ', $content);
+            $clean = preg_replace('#<script\b[^>]*>.*?</script>#is', ' ', $clean);
+            $clean = preg_replace('#<div[^>]*class="[^"]*ll-sim[^"]*"[^>]*>.*?</div>#is', ' ', $clean);
+            $clean = preg_replace('#<figure\b[^>]*>.*?</figure>#is', ' ', $clean);
             $clean = preg_replace('#<svg\b[^>]*>.*?</svg>#is', ' ', $clean);
             $clean = preg_replace('#<pre\b[^>]*>.*?</pre>#is', ' ', $clean);
             $plain = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($clean)));
@@ -328,7 +380,7 @@ add_filter('render_block', function ($block_content, $block) {
             $pcats = get_the_category($pid);
             if ($pcats) {
                 foreach (array_slice($pcats, 0, 2) as $pc) {
-                    $cats_html .= '<span class="ll-tag">' . esc_html($pc->name) . '</span>';
+                    $cats_html .= '<span class="ll-tag">' . esc_html(ll_translate_cat_name($pc->slug, $pc->name, $lang)) . '</span>';
                 }
             }
             $date_str = get_the_date('Y-m-d', $pid);
@@ -350,6 +402,40 @@ add_filter('render_block', function ($block_content, $block) {
         return $out;
     }
 
+    if (is_single() && in_array($bname, ['core/post-terms', 'core/paragraph', 'core/group'], true)) {
+        $lang = ll_detect_lang();
+        if ($lang !== 'ru') {
+            $written_lbl = $lang === 'uk' ? 'Опубліковано в' : 'Written in';
+            $block_content = str_replace('Написано в', $written_lbl, $block_content);
+            if ($bname === 'core/post-terms') {
+                $cat_tr = [
+                    'uk' => [
+                        'AI и автоматизация' => 'AI та автоматизація',
+                        'Gamedev и локализация' => 'Gamedev',
+                        'Железо и BIOS' => 'Залізо та BIOS',
+                        'Сервер и сети' => 'Сервери та мережі',
+                        'Без рубрики' => 'Без рубрики',
+                    ],
+                    'en' => [
+                        'AI и автоматизация' => 'AI & Automation',
+                        'Gamedev и локализация' => 'Gamedev',
+                        'Железо и BIOS' => 'Hardware & BIOS',
+                        'Сервер и сети' => 'Infra & Networks',
+                        'Без рубрики' => 'Uncategorized',
+                    ],
+                ];
+                if (isset($cat_tr[$lang])) {
+                    $block_content = str_replace(array_keys($cat_tr[$lang]), array_values($cat_tr[$lang]), $block_content);
+                }
+                if ($lang !== 'uk') {
+                    $block_content = preg_replace_callback('/href="([^"]+)"/i', function ($m) use ($lang) {
+                        return 'href="' . esc_url(add_query_arg('lang', $lang, html_entity_decode($m[1]))) . '"';
+                    }, $block_content);
+                }
+            }
+        }
+    }
+
     if (($block['blockName'] ?? '') === 'core/template-part' && ($block['attrs']['slug'] ?? '') === 'footer') {
         $lang = ll_detect_lang();
         if ($lang === 'uk') {
@@ -369,6 +455,17 @@ add_filter('render_block', function ($block_content, $block) {
     return $block_content;
 }, 10, 2);
 
+
+// Sync <html lang> with active UA/RU/EN language
+add_filter('language_attributes', function ($output) {
+    $lang = ll_detect_lang();
+    $bcp = $lang === 'uk' ? 'uk-UA' : ($lang === 'en' ? 'en-US' : 'ru-RU');
+    if (preg_match('/lang="[^"]*"/', $output)) {
+        return preg_replace('/lang="[^"]*"/', 'lang="' . esc_attr($bcp) . '"', $output);
+    }
+    return $output . ' lang="' . esc_attr($bcp) . '"';
+});
+
 // Favicon + Open Graph + og:image
 add_action('wp_head', function () {
     $title = wp_get_document_title();
@@ -379,5 +476,43 @@ add_action('wp_head', function () {
     echo '<meta property="og:title" content="' . esc_attr($title) . '">' . "\n";
     echo '<meta property="og:description" content="' . esc_attr($desc) . '">' . "\n";
     echo '<meta property="og:type" content="' . (is_single() ? 'article' : 'website') . '">' . "\n";
-    echo '<meta property="og:image" content="' . esc_url($avatar_url) . '">' . "\n";
+    $custom_og = is_single() ? get_post_meta(get_the_ID(), '_ll_og_image', true) : '';
+    $og_img = $custom_og ? $custom_og : $avatar_url;
+    echo '<meta property="og:image" content="' . esc_url($og_img) . '">' . "\n";
 });
+
+function ll_translate_ui_gettext($translation, $text, $domain) {
+    if (is_admin() || !in_array($domain, ['twentytwentyfive', 'default'], true)) {
+        return $translation;
+    }
+    $lang = ll_detect_lang();
+    if ($lang === 'ru') {
+        return $translation;
+    }
+    if ($lang === 'en') {
+        if ($text === 'Written by ') return 'Written ';
+        if ($text === 'Written by') return 'Written';
+        return $text;
+    }
+    $uk_map = [
+        'Written in ' => 'Опубліковано в ',
+        'Written in' => 'Опубліковано в',
+        'Written by ' => 'Опубліковано ', 'Written by' => 'Опубліковано',
+        'More posts' => 'Більше записів',
+        'Comments' => 'Коментарі',
+        'Leave a Reply' => 'Залишити коментар',
+        'Post Comment' => 'Надіслати коментар',
+        'Comment' => 'Коментар',
+        'Name' => 'Імʼя',
+        'Website' => 'Сайт',
+        'Save my name, email, and website in this browser for the next time I comment.' => 'Зберегти моє імʼя, email та сайт у цьому браузері для наступних коментарів.',
+        'Your email address will not be published.' => 'Ваш email не буде опубліковано.',
+        'Required fields are marked %s' => 'Обовʼязкові поля позначені %s',
+    ];
+    return $uk_map[$text] ?? $translation;
+}
+add_filter('gettext', 'll_translate_ui_gettext', 20, 3);
+add_filter('gettext_with_context', function ($translation, $text, $context, $domain) {
+    return ll_translate_ui_gettext($translation, $text, $domain);
+}, 20, 4);
+

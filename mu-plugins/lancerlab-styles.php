@@ -60,10 +60,17 @@ add_action('wp_head', function () {
         margin-left: auto !important;
         margin-right: auto !important;
       }
+      .page:not(.home) main.wp-block-group {
+        margin-top: 0 !important;
+      }
+      .page:not(.home) main.wp-block-group > .wp-block-group:first-child {
+        padding-top: 1.25rem !important;
+        padding-bottom: 2rem !important;
+      }
       .page:not(.home) .wp-block-post-title {
         font-size: clamp(1.75rem, 3vw, 2.25rem) !important;
-        margin-top: 2rem !important;
-        margin-bottom: 1rem !important;
+        margin-top: 0 !important;
+        margin-bottom: 0.85rem !important;
         padding-left: 0;
         padding-right: 0;
       }
@@ -94,8 +101,8 @@ add_action('wp_head', function () {
         padding: 0.7rem 1.25rem !important;
       }
       header.wp-block-template-part .wp-block-group.alignwide {
-        max-width: 1040px !important;
-        gap: 1rem !important;
+        max-width: 1240px !important;
+        gap: 0.75rem !important;
       }
       .wp-block-site-title {
         flex-shrink: 0;
@@ -117,7 +124,7 @@ add_action('wp_head', function () {
         min-width: 0;
       }
       .wp-block-navigation ul {
-        gap: 1rem !important;
+        gap: 0.72rem !important;
         flex-wrap: nowrap !important;
       }
       .wp-block-navigation a {
@@ -164,6 +171,21 @@ add_action('wp_head', function () {
         font-size: 0.82rem;
         cursor: pointer;
         line-height: 1.3;
+      }
+      @media (max-width: 1180px) {
+        header.wp-block-template-part > .wp-block-group { padding: 0.6rem 0.85rem !important; }
+        header.wp-block-template-part .wp-block-group.alignwide { gap: 0.5rem !important; }
+        .ll-nav-wrap { gap: 0.4rem; }
+        .wp-block-navigation ul { gap: 0.42rem !important; }
+        .wp-block-navigation a { font-size: 0.78rem !important; }
+        .ll-toolbar { gap: 0.3rem; }
+        .ll-lang-pill a { padding: 0.18rem 0.38rem; font-size: 0.68rem; }
+        .ll-skin-dots { display: none !important; }
+        .ll-skin-btn { padding: 0.2rem 0.45rem !important; font-size: 0.72rem !important; }
+        .ll-theme-btn { padding: 0.18rem 0.42rem; font-size: 0.78rem; }
+      }
+      @media (max-width: 900px) {
+        .ll-skin-btn-txt { display: none; }
       }
       /* Bento Hero Grid */
       .ll-bento-hero {
@@ -713,7 +735,34 @@ add_action('wp_head', function () {
         border: 1px solid var(--ll-border); transition: all 0.15s ease;
       }
       .ll-cat-pill:hover, .ll-cat-pill.active { background: var(--ll-dark); color: var(--ll-bg) !important; border-color: var(--ll-dark); }
-      .single-post .entry-content { max-width: 72ch !important; margin-left: auto !important; margin-right: auto !important; }
+      .single-post .entry-content {
+        max-width: 72ch !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        font-size: 1.04rem !important;
+        line-height: 1.68;
+      }
+      .single-post .entry-content > p,
+      .single-post .entry-content > ul,
+      .single-post .entry-content > ol,
+      .single-post .entry-content .ll-art-body > p,
+      .single-post .entry-content .ll-art-body > ul,
+      .single-post .entry-content .ll-art-body > ol {
+        font-size: 1.04rem;
+        line-height: 1.68;
+      }
+      .single-post .entry-content h2 {
+        font-size: clamp(1.38rem, 2.2vw, 1.68rem) !important;
+        line-height: 1.28 !important;
+        margin-top: 2.1rem;
+        margin-bottom: 0.75rem;
+      }
+      .single-post .entry-content h3 {
+        font-size: clamp(1.14rem, 1.7vw, 1.32rem) !important;
+        line-height: 1.34 !important;
+        margin-top: 1.6rem;
+        margin-bottom: 0.55rem;
+      }
       .single-post .entry-content pre, .single-post .entry-content code { font-family: var(--ll-font-mono); }
       .single-post .entry-content pre {
         background: #0c0c0f; color: #e4e4e7; padding: 1.1rem 1.2rem;
@@ -737,6 +786,19 @@ add_action('wp_head', function () {
         background: rgba(255,255,255,0.1); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.18);
         border-radius: 6px; padding: 0.18rem 0.5rem; font-family: var(--ll-font-mono); font-size: 0.7rem; cursor: pointer;
       }
+            .ll-art-cta { margin-top: 2.25rem; padding: 1.25rem 1.35rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+      .ll-art-cta-k { font-family: var(--ll-font-mono); font-size: 0.72rem; color: var(--ll-accent); font-weight: 700; margin-bottom: 0.35rem; }
+      .ll-art-cta p { font-size: 0.88rem; color: var(--ll-muted); margin: 0.35rem 0 0.75rem; line-height: 1.48; }
+      .ll-art-cta-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .ll-btn { display: inline-flex; align-items: center; padding: 0.42rem 0.85rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-decoration: none !important; }
+      .ll-btn-p { background: var(--ll-accent); color: #ffffff !important; }
+      .ll-btn-s { border: 1px solid var(--ll-border); color: var(--ll-dark) !important; background: transparent; }
+            .ll-sub-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.45rem; margin-top: 0.75rem; position: relative; }
+      .ll-sub-inp { width: 100%; min-width: 0; box-sizing: border-box; padding: 0.44rem 0.68rem; border-radius: 8px; border: 1px solid var(--ll-border); background: var(--ll-bg); color: var(--ll-dark); font-size: 0.84rem; font-family: inherit; }
+      .ll-sub-inp:focus { outline: 2px solid var(--ll-accent); outline-offset: 1px; }
+      .ll-sub-btn { border: none; cursor: pointer; white-space: nowrap; }
+      .ll-sub-btn:disabled { opacity: 0.6; cursor: wait; }
+      .ll-sub-status { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; min-height: 1.1em; }
       .ll-post-nav { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--ll-border); }
       .ll-post-nav-title { font-family: var(--ll-font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--ll-muted); margin-bottom: 0.85rem; }
       .ll-post-nav-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }

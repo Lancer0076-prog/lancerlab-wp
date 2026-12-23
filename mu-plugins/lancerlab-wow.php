@@ -28,6 +28,7 @@ add_shortcode('lancerlab_hero_wow', function () {
             'listen'  => '▶ Hear AI Voice Intro',
             'stop'    => '⏹ Stop',
             'ph'      => 'Type command (help, status, ask ...)',
+            'boot'    => "Initializing LancerLab OS... OK\nType 'help' or click a command below:",
             'audio'   => '/wp-content/uploads/lancerlab/intro_uk.wav',
         ],
     ][$lang];
@@ -55,8 +56,8 @@ add_shortcode('lancerlab_hero_wow', function () {
         <div class="ll-term-chips">
           <button type="button" class="ll-term-chip" data-cmd="status">status</button>
           <button type="button" class="ll-term-chip" data-cmd="whoami">whoami</button>
-          <button type="button" class="ll-term-chip" data-cmd="ask чем ты занимаешься?">ask</button>
-          <button type="button" class="ll-term-chip" data-cmd="play">play</button>
+          <button type="button" class="ll-term-chip" data-cmd="skin">skin</button>
+          <button type="button" class="ll-term-chip" data-cmd="morph">morph</button>
           <button type="button" class="ll-term-chip" data-cmd="help">help</button>
         </div>
 
@@ -86,8 +87,6 @@ add_action('wp_footer', function () {
         ['t' => $lang === 'uk' ? 'Головна' : ($lang === 'en' ? 'Home' : 'Главная'), 'u' => '/', 'g' => 'Page'],
         ['t' => $lang === 'uk' ? 'Лабораторія (Блог)' : ($lang === 'en' ? 'Engineering Lab (Blog)' : 'Лаборатория (Блог)'), 'u' => '/blog/', 'g' => 'Page'],
         ['t' => $lang === 'uk' ? 'Проєкти та AI-архітектор' : ($lang === 'en' ? 'Projects & AI Architect' : 'Проекты и AI-архитектор'), 'u' => '/projects/', 'g' => 'Page'],
-        ['t' => $lang === 'uk' ? 'Грати: Перший космічний (Godot 4)' : ($lang === 'en' ? 'Play: First Space Race (Godot 4)' : 'Играть: Первый космический (Godot 4)'), 'u' => '/play/', 'g' => 'Interactive'],
-        ['t' => $lang === 'uk' ? 'AI Двійник (Чат + Голос F5-TTS)' : ($lang === 'en' ? 'AI Digital Twin (Chat + F5-TTS)' : 'AI Двойник (Чат + Голос F5-TTS)'), 'u' => '/twin/', 'g' => 'Interactive'],
         ['t' => $lang === 'uk' ? 'Резюме та PDF' : ($lang === 'en' ? 'Resume & PDF' : 'Резюме и PDF'), 'u' => '/resume/', 'g' => 'Page'],
     ];
     foreach ($posts as $p) {
@@ -230,7 +229,7 @@ add_action('wp_footer', function () {
 
     <div id="ll-cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
       <div class="ll-cmdk-box">
-        <input id="ll-cmdk-input" type="text" placeholder="Search pages, articles, or type 'theme' / 'play' / 'twin'...">
+        <input id="ll-cmdk-input" type="text" placeholder="Search pages, articles, or type 'theme' / 'skin'...">
         <div id="ll-cmdk-list"></div>
       </div>
     </div>
@@ -468,7 +467,7 @@ add_action('wp_footer', function () {
           if (!cmd) return;
           if (low === 'help') {
             var skList = (window.LLSkin && window.LLSkin.getRegistry) ? Object.keys(window.LLSkin.getRegistry()).join(' | ') : 'editorial | ribbon | okb1';
-            printTerm("Commands:\n  status      - live Ubuntu + RTX 3090 telemetry\n  skin [id]   - switch cover (" + skList + ")\n  morph       - replay Figma Swarm transition\n  ambient     - toggle generative background music\n  whoami      - engineer profile & stack\n  ask <q>     - ask local Mistral 24B twin\n  play / twin - launch Godot 4 game or AI Twin");
+            printTerm("Commands:\n  status      - live Ubuntu + RTX 3090 telemetry\n  skin [id]   - switch cover (" + skList + ")\n  morph       - replay Figma Swarm transition\n  ambient     - toggle generative background music\n  whoami      - engineer profile & stack");
           } else if (low === 'ambient' || low === 'music') {
             if (window.LLSkin && window.LLSkin.toggleAmbient) {
               var nowOn = window.LLSkin.toggleAmbient();
@@ -495,13 +494,8 @@ add_action('wp_footer', function () {
               }
             }
           } else if (low === 'whoami') {
-            printTerm("Illya Dubovyk (@Lancer0076) | Kyiv\nAI Automation, Local LLMs (RTX 3090), n8n, ESP32-S3, Godot 4");
-          } else if (low === 'play') {
-            if (window.LLPjax && window.LLPjax.go) window.LLPjax.go('/play/', true);
-            else window.location.href = '/play/';
-          } else if (low === 'twin') {
-            if (window.LLPjax && window.LLPjax.go) window.LLPjax.go('/twin/', true);
-            else window.location.href = '/twin/';
+            printTerm("Illya Dubovyk (@Lancer0076) | Kyiv\nAI Automation, Local LLMs (RTX 3090), n8n, ESP32-S3, Audio DSP");
+
           } else if (low === 'status') {
             printTerm("Polling Control Plane + RTX 3090...");
             fetch('/wp-json/lancerlab/v1/lab/telemetry')
@@ -513,18 +507,8 @@ add_action('wp_footer', function () {
                   : "RTX 3090: Standby / Offline";
                 printTerm(s);
               });
-          } else if (low.indexOf('ask ') === 0 || low === 'ask') {
-            var q = cmd.slice(4).trim() || 'чем ты занимаешься?';
-            printTerm("RTX 3090 Mistral 24B thinking...");
-            fetch('/wp-json/lancerlab/v1/twin/chat', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ messages: [{ role: 'user', content: q }], lang: <?php echo wp_json_encode($lang); ?> })
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(d) { printTerm(d.ok ? d.reply : (d.error || 'RTX 3090 offline')); });
           } else {
-            printTerm("Unknown command: " + cmd + " (try 'help' or 'ask ...')");
+            printTerm("Unknown command: " + cmd + " (try 'help')");
           }
         }
 

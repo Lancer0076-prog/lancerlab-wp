@@ -550,11 +550,14 @@ add_action('wp_head', function () {
         text-align: center;
       }
 
-      /* First-visit subtle attention callout anchored under header button */
+      /* First-visit subtle attention callout anchored as a non-overlapping bottom-right floating toast */
       .ll-skin-nudge {
-        position: absolute;
-        top: calc(100% + 11px);
-        right: 0;
+        position: fixed;
+        right: 1rem;
+        bottom: 1rem;
+        top: auto;
+        left: auto;
+        max-width: calc(100vw - 2rem);
         display: flex;
         align-items: center;
         gap: 0.45rem;
@@ -567,24 +570,16 @@ add_action('wp_head', function () {
         font-size: 0.75rem;
         font-weight: 500;
         white-space: nowrap;
-        z-index: 190;
+        z-index: 60;
         animation: llNudgeFloat 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .ll-skin-nudge[hidden] { display: none !important; }
       @keyframes llNudgeFloat {
-        from { opacity: 0; transform: translateY(-6px); }
+        from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .ll-nudge-caret {
-        position: absolute;
-        top: -6px;
-        right: 34px;
-        width: 10px;
-        height: 10px;
-        background: #144554;
-        border-left: 1px solid rgba(51, 162, 184, 0.55);
-        border-top: 1px solid rgba(51, 162, 184, 0.55);
-        transform: rotate(45deg);
+        display: none !important;
       }
       .ll-nudge-pills { display: inline-flex; gap: 0.3rem; }
       .ll-nudge-pill {
@@ -639,13 +634,15 @@ add_action('wp_head', function () {
         }
         .ll-skin-nudge {
           position: fixed;
-          top: 52px;
-          right: 10px;
-          max-width: calc(100vw - 20px);
+          right: 0.75rem;
+          bottom: 0.75rem;
+          top: auto;
+          left: auto;
+          max-width: calc(100vw - 1.5rem);
           padding: 0.32rem 0.4rem 0.32rem 0.65rem;
         }
         .ll-nudge-text { display: none; }
-        .ll-nudge-caret { right: 54px; }
+        .ll-nudge-caret { display: none !important; }
       }
       @media (max-width: 420px) {
         .ll-skin-btn-txt { max-width: 56px; overflow: hidden; text-overflow: ellipsis; }
@@ -3067,10 +3064,13 @@ add_action('wp_footer', function () {
         // Show first-visit nudge only if still on default Editorial skin and never dismissed
         try {
           var nudge = document.getElementById('ll-skin-nudge');
-          if (nudge && curSkin === 'editorial' && localStorage.getItem('ll_skin_nudge_dismissed') !== '1') {
-            setTimeout(function() {
-              if (getSavedSkin() === 'editorial') nudge.hidden = false;
-            }, 450);
+          if (nudge) {
+            if (nudge.parentNode !== document.body) document.body.appendChild(nudge);
+            if (curSkin === 'editorial' && localStorage.getItem('ll_skin_nudge_dismissed') !== '1') {
+              setTimeout(function() {
+                if (getSavedSkin() === 'editorial') nudge.hidden = false;
+              }, 450);
+            }
           }
         } catch (e) {}
 
