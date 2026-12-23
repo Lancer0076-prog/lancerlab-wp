@@ -19,7 +19,7 @@ return "<$tag class=\"$cls\" data-ll-motion=\"" . esc_attr($id) . '" data-mode="
 . '<div class="ll-mot-head"><div class="ll-mot-tw"><span class="ll-mot-k">' . esc_html($meta['k']) . "</span><$tt class=\"ll-mot-t\">" . esc_html($meta['t']) . "</$tt></div>"
 . '<div class="ll-mot-ctrl" role="group"><button type="button" class="ll-mot-btn active" data-mot-mode="main">' . esc_html($c['mm']) . '</button>'
 . '<button type="button" class="ll-mot-btn warn" data-mot-mode="alt">' . esc_html($c['ma']) . '</button></div></div>'
-. '<div class="ll-mot-sw">' . $svg . '</div><div class="ll-mot-ro"><span class="ll-mot-desc">' . esc_html($init_d) . '</span>'
+. '<div class="ll-mot-sw">' . $svg . '</div><div class="ll-mot-sh" aria-hidden="true">← ' . ($l==='uk'?'Прокрутіть схему':($l==='en'?'Swipe diagram':'Прокрутите схему')) . ' →</div><div class="ll-mot-ro"><span class="ll-mot-desc">' . esc_html($init_d) . '</span>'
 . '<span class="ll-mot-stat">' . esc_html($meta['sm']) . "</span></div></$tag>";
 }
 function ll_m_defs($p) {
@@ -97,7 +97,7 @@ html.ll-motion-io .ll-reveal.ll-in{opacity:1;transform:none}
 @keyframes llMP{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.84)}}
 @keyframes llRS{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes llWB{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-@media(max-width:781px){.ll-mot-box{padding:.82rem .88rem}.ll-mot-t{font-size:.9rem}.ll-mot-ro{font-size:.78rem}}
+.ll-mot-sw::-webkit-scrollbar{height:6px}.ll-mot-sw::-webkit-scrollbar-thumb{background:var(--ll-border);border-radius:999px}.ll-mot-sh{display:none;font-family:var(--ll-font-mono);font-size:.66rem;color:var(--ll-muted);text-align:center;margin-top:.32rem}@media(max-width:781px){.ll-mot-box{padding:.82rem .88rem}.ll-mot-t{font-size:.9rem}.ll-mot-ro{font-size:.78rem}}@media(max-width:640px){.ll-mot-sw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.ll-mot-svg{min-width:620px}.ll-mot-sh{display:block}}
 @media(prefers-reduced-motion:reduce){html.ll-motion-io .ll-reveal{opacity:1!important;transform:none!important;transition:none!important}.ll-ff,.ll-fr,.ll-fs,.ll-pd,.ll-rs,.ll-wb{animation:none!important}.ll-kpi-pill,.ll-visual-card,.ll-mot-btn{transition:none!important}}
 </style>
 <?php

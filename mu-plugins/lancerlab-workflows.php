@@ -36,13 +36,14 @@ add_shortcode('lancerlab_workflows', function () {
 
     ob_start();
     ?>
+    <style id="ll-wf-cta-css">.ll-wf-cta{margin-left:auto;border-color:var(--ll-accent);color:var(--ll-accent)!important}@media(max-width:640px){.ll-wf-cta{margin-left:0}}</style>
     <div class="alignwide ll-wf-wrap">
       <div class="ll-cat-bar ll-wf-filters" style="margin-top:0.25rem;">
         <button type="button" class="ll-cat-pill active" data-wf-cat="all" style="cursor:pointer;"><?php echo esc_html($ui['all']); ?></button>
         <button type="button" class="ll-cat-pill" data-wf-cat="ai" style="cursor:pointer;"><?php echo esc_html($ui['ai']); ?></button>
         <button type="button" class="ll-cat-pill" data-wf-cat="gpu" style="cursor:pointer;"><?php echo esc_html($ui['gpu']); ?></button>
         <button type="button" class="ll-cat-pill" data-wf-cat="wp" style="cursor:pointer;"><?php echo esc_html($ui['wp']); ?></button>
-        <a class="ll-cat-pill" href="<?php echo esc_url($lang !== 'uk' ? add_query_arg('lang', $lang, '/resume/') : '/resume/'); ?>" style="margin-left:auto;border-color:var(--ll-accent);color:var(--ll-accent) !important;"><?php echo esc_html($ui['arch']); ?></a>
+        <a class="ll-cat-pill ll-wf-cta" href="<?php echo esc_url($lang !== 'uk' ? add_query_arg('lang', $lang, '/resume/') : '/resume/'); ?>"><?php echo esc_html($ui['arch']); ?></a>
       </div>
 
       <div class="ll-wf-grid">
