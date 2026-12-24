@@ -597,11 +597,14 @@
       #ll-arch-out h4:first-child { margin-top: 0; }
       /* Single Article wide editorial layout + sticky TOC */
       body.single-post main .is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
-        max-width: min(1200px, calc(100vw - 2.5rem)) !important;
+        max-width: min(1200px, 100%) !important;
         width: 100% !important;
+        box-sizing: border-box !important;
       }
       body.single-post .wp-block-post-title {
-        max-width: min(1200px, calc(100vw - 2.5rem)) !important;
+        max-width: min(1200px, 100%) !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
         font-size: clamp(1.85rem, 3.2vw, 2.65rem) !important;
         line-height: 1.16 !important;
       }
@@ -611,7 +614,8 @@
         gap: 2.5rem;
         align-items: start;
         width: 100%;
-        max-width: min(1200px, calc(100vw - 2.5rem));
+        max-width: min(1200px, 100%);
+        box-sizing: border-box;
         margin: 0.9rem auto 0;
       }
       .ll-art-body { min-width: 0; }
@@ -731,8 +735,11 @@
       }
       .ll-cat-pill:hover, .ll-cat-pill.active { background: var(--ll-dark); color: var(--ll-bg) !important; border-color: var(--ll-dark); }
       .single-post .entry-content {
-        max-width: min(1200px, calc(100vw - 2.5rem)) !important;
+        max-width: min(1200px, 100%) !important;
         width: 100% !important;
+        box-sizing: border-box !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
         margin-left: auto !important;
         margin-right: auto !important;
         font-size: 1.03rem !important;
@@ -798,7 +805,7 @@
       .ll-kpi-strip { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1rem 0 1.35rem; }
       .ll-kpi-pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.38rem 0.78rem; border-radius: 999px; border: 1px solid var(--ll-border); background: var(--ll-surface); font-family: var(--ll-font-mono); font-size: 0.78rem; color: var(--ll-text); }
       .ll-kpi-pill strong { color: var(--ll-accent); }
-      .ll-arch-svg-wrap { background: var(--ll-surface); border: 1px solid var(--ll-border); border-radius: 14px; padding: 0.95rem 1.05rem; margin: 1.35rem 0; }
+      .ll-arch-svg-wrap { background: var(--ll-surface); border: 1px solid var(--ll-border); border-radius: 14px; padding: 0.95rem 1.05rem; margin: 1.35rem 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; }
       .single-post .entry-content > p,
       .single-post .entry-content > ul,
       .single-post .entry-content > ol,
@@ -823,7 +830,7 @@
       .single-post .entry-content pre, .single-post .entry-content code { font-family: var(--ll-font-mono); }
       .single-post .entry-content pre {
         background: #0c0c0f; color: #e4e4e7; padding: 1.1rem 1.2rem;
-        border-radius: 10px; overflow-x: auto; font-size: 0.86rem; border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px; overflow-x: auto; max-width: 100%; box-sizing: border-box; font-size: 0.86rem; border: 1px solid rgba(255,255,255,0.1);
       }
       .single-post .entry-content blockquote {
         border-left: 3px solid var(--ll-accent); background: var(--ll-surface-alt);
@@ -837,7 +844,7 @@
       .ll-toc-title { font-family: var(--ll-font-mono); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; color: var(--ll-dark); margin-bottom: 0.4rem; }
       .ll-toc ul { margin: 0; padding-left: 1.15rem; }
       .ll-toc a { color: var(--ll-accent); text-decoration: none; font-size: 0.92rem; }
-      .ll-pre-wrap { position: relative; }
+      .ll-pre-wrap { position: relative; max-width: 100%; box-sizing: border-box; }
       .ll-copy-btn {
         position: absolute; top: 0.5rem; right: 0.5rem;
         background: rgba(255,255,255,0.1); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.18);
